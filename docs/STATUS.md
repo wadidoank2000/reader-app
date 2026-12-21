@@ -66,3 +66,12 @@ Daftar uji lengkap 26 nomor sudah dikirim di chat. Baru sebagian yang dijalankan
 - Ruang disk di drive C: terbatas (sekitar 19,7 GB kosong saat dicek).
 - `flutter test` tidak bisa jalan lokal (butuh Visual Studio dengan komponen C++). Tes hanya jalan di CI.
 - Jangan masukkan kode GPL/AGPL ke aplikasi ini. Semua dependensi harus berlisensi permisif.
+
+## Target pengguna dan urutan fitur (disepakati di sesi 1)
+Target: pelajar (PDF/jurnal), pembaca novel, pembelajar bahasa, pembaca manga.
+1. Dasar rilis: stabilitas, pengaturan tampilan (font, margin), halaman Pengaturan + lisensi, sampul dan perpustakaan, buka file dari luar (Open with / Share), persiapan toko.
+2. Lapisan seleksi teks: highlight, catatan, kamus/terjemahan dari teks terpilih (melayani 3 dari 4 segmen).
+3. Pembaca CBZ untuk manga (kanan-ke-kiri, dua halaman, zoom, preload).
+4. Khusus pelajar: mode gelap PDF, ekspor catatan, daftar kosakata.
+5. TTS, pembayaran sungguhan, sinkronisasi cloud.
+DjVu: **jangan masuk dulu**. DjVuLibre dan DjVu.js (library) berlisensi GPL, tidak boleh dipakai di aplikasi tertutup tanpa lisensi komersial.
