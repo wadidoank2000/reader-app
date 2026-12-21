@@ -1,28 +1,35 @@
 enum BookFormat { pdf, epub }
 
-/// Penanda halaman pada buku EPUB.
+/// Penanda pada buku. EPUB memakai [cfi]; PDF memakai [page].
 class Bookmark {
   Bookmark({
-    required this.cfi,
+    this.cfi = '',
+    this.page,
     required this.label,
     required this.progress,
     DateTime? createdAt,
   }) : createdAt = createdAt ?? DateTime.now();
 
   final String cfi;
+  final int? page;
   final String label;
   final double progress;
   final DateTime createdAt;
 
+  /// Pengenal unik sekaligus tujuan lompat: "page:N" untuk PDF, CFI untuk EPUB.
+  String get key => page != null ? 'page:$page' : cfi;
+
   Map<String, dynamic> toJson() => {
         'cfi': cfi,
+        'page': page,
         'label': label,
         'progress': progress,
         'createdAt': createdAt.toIso8601String(),
       };
 
   factory Bookmark.fromJson(Map<String, dynamic> json) => Bookmark(
-        cfi: json['cfi'] as String,
+        cfi: (json['cfi'] as String?) ?? '',
+        page: json['page'] as int?,
         label: (json['label'] as String?) ?? '',
         progress: (json['progress'] as num?)?.toDouble() ?? 0,
         createdAt: DateTime.tryParse(json['createdAt'] as String? ?? ''),

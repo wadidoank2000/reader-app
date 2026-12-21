@@ -85,7 +85,7 @@ class LibraryStore extends ChangeNotifier {
   }
 
   Future<void> removeBookmark(Book book, Bookmark bookmark) async {
-    book.bookmarks.removeWhere((b) => b.cfi == bookmark.cfi);
+    book.bookmarks.removeWhere((b) => b.key == bookmark.key);
     await _save();
     notifyListeners();
   }

@@ -52,4 +52,19 @@ void main() {
     expect(restored.bookmarks.last.progress, closeTo(0.5, 1e-9));
     expect(restored.bookmarks.first.cfi, 'epubcfi(/6/2!/4/1:0)');
   });
+
+  test('Penanda PDF memakai nomor halaman sebagai kunci', () {
+    final bm = Bookmark(page: 12, label: 'Halaman 12', progress: 0.4);
+    final restored = Bookmark.fromJson(bm.toJson());
+
+    expect(restored.page, 12);
+    expect(restored.key, 'page:12');
+    expect(restored.cfi, isEmpty);
+  });
+
+  test('Penanda EPUB memakai CFI sebagai kunci', () {
+    final bm = Bookmark(cfi: 'epubcfi(/6/2!/4/1:0)', label: 'Bab 1', progress: 0.1);
+    expect(bm.key, 'epubcfi(/6/2!/4/1:0)');
+    expect(bm.page, isNull);
+  });
 }

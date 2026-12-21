@@ -131,7 +131,7 @@ class _BookmarkList extends StatelessWidget {
           itemBuilder: (_, i) {
             final b = items[i];
             return Dismissible(
-              key: ValueKey(b.cfi),
+              key: ValueKey(b.key),
               direction: DismissDirection.endToStart,
               background: Container(
                 color: Theme.of(context).colorScheme.errorContainer,
@@ -145,7 +145,7 @@ class _BookmarkList extends StatelessWidget {
                 title: Text(b.label.isEmpty ? 'Penanda' : b.label,
                     maxLines: 1, overflow: TextOverflow.ellipsis),
                 subtitle: Text('${(b.progress * 100).round()}%'),
-                onTap: () => onJump(b.cfi),
+                onTap: () => onJump(b.key),
               ),
             );
           },

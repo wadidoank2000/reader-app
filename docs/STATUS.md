@@ -15,14 +15,13 @@ KOReader (AGPL-3.0) hanya dipakai sebagai referensi fitur. Tidak ada kodenya di 
 
 ## Sudah ada
 - Perpustakaan: impor PDF/EPUB, hapus dengan geser, batas 20 buku untuk free, paywall
-- Pembaca PDF dengan halaman terakhir tersimpan
+- Pembaca PDF: halaman terakhir tersimpan, penanda, daftar isi (outline), pencarian teks dengan sorotan, indikator halaman (belum teruji di ponsel)
 - Pembaca EPUB: ketuk/geser, tema terang/sepia/gelap, ukuran huruf, jarak baris, daftar isi,
   progres tersimpan, penanda, pencarian teks
 - `EntitlementService` (stub). Tombol berlangganan belum terhubung ke pembayaran.
   Tombol "[Debug] Aktifkan Pro" hanya muncul di mode debug.
 
 ## Belum ada
-- Penanda dan pencarian untuk PDF
 - Halaman "Open Source Licenses" dan pengaturan aplikasi
 - Highlight dan catatan (rencana fitur Pro pertama)
 - Pembayaran (RevenueCat / Play Billing / StoreKit)
@@ -60,7 +59,7 @@ Daftar uji lengkap 26 nomor sudah dikirim di chat. Baru sebagian yang dijalankan
 3. Uninstall aplikasi lama di ponsel, pasang `app-debug.apk` baru (kunci debug berbeda tiap build).
 4. Cek apakah teks merah sudah hilang. Jika masih, kirim judul/sumber EPUB dan screenshot.
 5. Lanjutkan daftar uji lainnya, kirim semua temuan sekaligus.
-6. Setelah EPUB stabil: penanda dan pencarian PDF, halaman lisensi, lalu highlight dan catatan.
+6. Uji penanda dan pencarian PDF di ponsel. Berikutnya: halaman pengaturan + lisensi, lalu highlight dan catatan.
 
 ## Hal yang perlu diingat
 - Token GitHub fine-grained (izin Contents dan Workflows, hanya repo ini) tersimpan di Windows Credential Manager. Jangan menempelkannya ke chat atau file.
