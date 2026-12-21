@@ -8,6 +8,7 @@ import '../data/reader_prefs.dart';
 import 'epub_reader_screen.dart';
 import 'paywall_screen.dart';
 import 'pdf_reader_screen.dart';
+import 'settings_screen.dart';
 
 class LibraryScreen extends StatelessWidget {
   const LibraryScreen({
@@ -77,6 +78,18 @@ class LibraryScreen extends StatelessWidget {
                   ),
                   child: const Text('Pro'),
                 ),
+              IconButton(
+                icon: const Icon(Icons.settings_outlined),
+                tooltip: 'Pengaturan',
+                onPressed: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => SettingsScreen(
+                      store: store,
+                      entitlement: entitlement,
+                    ),
+                  ),
+                ),
+              ),
             ],
           ),
           body: books.isEmpty

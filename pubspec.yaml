@@ -41,6 +41,7 @@ dependencies:
   path_provider: ^2.1.7
   path: ^1.9.1
   flutter_inappwebview: 6.2.0-beta.3
+  package_info_plus: ^10.2.2
 
 dev_dependencies:
   flutter_test:
@@ -67,6 +68,7 @@ flutter:
 
   assets:
     - assets/reader/
+    - assets/licenses/
 
   # To add assets to your application, add an assets section, like this:
   # assets:

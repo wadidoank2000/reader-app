@@ -16,13 +16,14 @@ KOReader (AGPL-3.0) hanya dipakai sebagai referensi fitur. Tidak ada kodenya di 
 ## Sudah ada
 - Perpustakaan: impor PDF/EPUB, hapus dengan geser, batas 20 buku untuk free, paywall
 - Pembaca PDF: halaman terakhir tersimpan, penanda, daftar isi (outline), pencarian teks dengan sorotan, indikator halaman (belum teruji di ponsel)
-- Pembaca EPUB: ketuk/geser, tema terang/sepia/gelap, ukuran huruf, jarak baris, daftar isi,
+- Pembaca EPUB: ketuk/geser, tema terang/sepia/gelap, ukuran huruf, jarak baris, jenis huruf (bawaan buku/serif/sans/mono), perataan, margin, daftar isi,
   progres tersimpan, penanda, pencarian teks
 - `EntitlementService` (stub). Tombol berlangganan belum terhubung ke pembayaran.
   Tombol "[Debug] Aktifkan Pro" hanya muncul di mode debug.
 
+- Halaman Pengaturan (status Pro, jumlah buku, versi) dan daftar lisensi open source (termasuk epub.js dan JSZip). Belum teruji di ponsel.
+
 ## Belum ada
-- Halaman "Open Source Licenses" dan pengaturan aplikasi
 - Highlight dan catatan (rencana fitur Pro pertama)
 - Pembayaran (RevenueCat / Play Billing / StoreKit)
 - Sinkronisasi cloud, OPDS, statistik

@@ -99,6 +99,9 @@ class _EpubReaderScreenState extends State<EpubReaderScreen> {
         'theme': p.theme.name,
         'fontPercent': p.fontPercent,
         'lineHeight': p.lineHeight,
+        'fontFamily': p.font.css,
+        'textAlign': _alignCss(p.align),
+        'marginPx': p.margin.px,
       });
       final cfi = jsonEncode(widget.book.lastCfi);
       await web.evaluateJavascript(source: 'openBook($cfi, $options)');
@@ -107,6 +110,12 @@ class _EpubReaderScreenState extends State<EpubReaderScreen> {
     }
   }
 
+  static String _alignCss(ReaderAlign a) => switch (a) {
+        ReaderAlign.book => '',
+        ReaderAlign.left => 'left',
+        ReaderAlign.justify => 'justify',
+      };
+
   void _applyPrefs() {
     final web = _web;
     if (web == null || !_ready) return;
@@ -114,6 +123,9 @@ class _EpubReaderScreenState extends State<EpubReaderScreen> {
     web.evaluateJavascript(source: 'setTheme("${p.theme.name}")');
     web.evaluateJavascript(source: 'setFontPercent(${p.fontPercent})');
     web.evaluateJavascript(source: 'setLineHeight(${p.lineHeight})');
+    web.evaluateJavascript(source: 'setFontFamily(${jsonEncode(p.font.css)})');
+    web.evaluateJavascript(source: 'setAlign(${jsonEncode(_alignCss(p.align))})');
+    web.evaluateJavascript(source: 'setMarginPx(${p.margin.px})');
     setState(() {});
   }
 
@@ -205,7 +217,10 @@ class _EpubReaderScreenState extends State<EpubReaderScreen> {
     showModalBottomSheet<void>(
       context: context,
       showDragHandle: true,
-      builder: (_) => _SettingsSheet(prefs: widget.prefs),
+      isScrollControlled: true,
+      builder: (_) => SingleChildScrollView(
+        child: _SettingsSheet(prefs: widget.prefs),
+      ),
     );
   }
 
@@ -427,6 +442,20 @@ class _SettingsSheet extends StatelessWidget {
                 onSelectionChanged: (s) => prefs.setTheme(s.first),
               ),
               const SizedBox(height: 20),
+              Text('Jenis huruf', style: Theme.of(context).textTheme.titleSmall),
+              const SizedBox(height: 8),
+              Wrap(
+                spacing: 8,
+                children: [
+                  for (final f in ReaderFont.values)
+                    ChoiceChip(
+                      label: Text(f.label),
+                      selected: prefs.font == f,
+                      onSelected: (_) => prefs.setFont(f),
+                    ),
+                ],
+              ),
+              const SizedBox(height: 20),
               Text('Ukuran huruf: ${prefs.fontPercent}%',
                   style: Theme.of(context).textTheme.titleSmall),
               Row(
@@ -463,6 +492,28 @@ class _SettingsSheet extends StatelessWidget {
                 divisions: 10,
                 value: prefs.lineHeight,
                 onChanged: prefs.setLineHeight,
+              ),
+              const SizedBox(height: 12),
+              Text('Perataan teks', style: Theme.of(context).textTheme.titleSmall),
+              const SizedBox(height: 8),
+              SegmentedButton<ReaderAlign>(
+                segments: [
+                  for (final a in ReaderAlign.values)
+                    ButtonSegment(value: a, label: Text(a.label)),
+                ],
+                selected: {prefs.align},
+                onSelectionChanged: (s) => prefs.setAlign(s.first),
+              ),
+              const SizedBox(height: 16),
+              Text('Margin', style: Theme.of(context).textTheme.titleSmall),
+              const SizedBox(height: 8),
+              SegmentedButton<ReaderMargin>(
+                segments: [
+                  for (final m in ReaderMargin.values)
+                    ButtonSegment(value: m, label: Text(m.label)),
+                ],
+                selected: {prefs.margin},
+                onSelectionChanged: (s) => prefs.setMargin(s.first),
               ),
             ],
           ),

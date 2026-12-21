@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'core/entitlement.dart';
+import 'core/licenses.dart';
 import 'core/theme.dart';
 import 'data/library_store.dart';
 import 'data/reader_prefs.dart';
@@ -8,6 +9,7 @@ import 'ui/library_screen.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  registerBundledLicenses();
   final store = await LibraryStore.open();
   final prefs = await ReaderPrefs.open();
   final entitlement = EntitlementService();

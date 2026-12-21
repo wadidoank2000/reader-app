@@ -19,6 +19,9 @@
   var themeName = 'light';
   var fontPercent = 100;
   var lineHeight = 1.5;
+  var fontFamily = '';   // kosong = pakai font bawaan buku
+  var textAlign = '';    // kosong = pakai perataan bawaan buku
+  var marginPx = 24;
 
   var THEMES = {
     light: { bg: '#ffffff', fg: '#1b1b1b' },
@@ -58,6 +61,28 @@
     rendition.themes.override('background', t.bg);
     rendition.themes.override('line-height', String(lineHeight));
     rendition.themes.fontSize(fontPercent + '%');
+
+    if (fontFamily) rendition.themes.override('font-family', fontFamily, true);
+    else rendition.themes.removeOverride('font-family');
+
+    if (textAlign) {
+      rendition.themes.override('text-align', textAlign, true);
+      if (textAlign === 'justify') rendition.themes.override('hyphens', 'auto', true);
+      else rendition.themes.removeOverride('hyphens');
+    } else {
+      rendition.themes.removeOverride('text-align');
+      rendition.themes.removeOverride('hyphens');
+    }
+  }
+
+  // Margin kiri-kanan diatur lewat wadah #viewer, lalu epub.js dihitung ulang.
+  function applyMargin() {
+    var v = document.getElementById('viewer');
+    v.style.left = marginPx + 'px';
+    v.style.right = marginPx + 'px';
+    if (rendition) {
+      try { rendition.resize(v.clientWidth, v.clientHeight); } catch (e) {}
+    }
   }
 
   function chapterOf(href) {
@@ -121,6 +146,10 @@
     themeName = options.theme || themeName;
     fontPercent = options.fontPercent || fontPercent;
     lineHeight = options.lineHeight || lineHeight;
+    if (typeof options.fontFamily === 'string') fontFamily = options.fontFamily;
+    if (typeof options.textAlign === 'string') textAlign = options.textAlign;
+    if (typeof options.marginPx === 'number') marginPx = options.marginPx;
+    applyMargin();
     try {
       var buffer = base64ToBuffer(chunks);
       chunks = [];
@@ -208,6 +237,9 @@
   function setTheme(name) { themeName = name; applyStyles(); }
   function setFontPercent(p) { fontPercent = p; applyStyles(); }
   function setLineHeight(v) { lineHeight = v; applyStyles(); }
+  function setFontFamily(f) { fontFamily = f; applyStyles(); }
+  function setAlign(a) { textAlign = a; applyStyles(); }
+  function setMarginPx(m) { marginPx = m; applyMargin(); }
   function goToPercent(p) {
     if (book && book.locations && book.locations.length()) {
       rendition.display(book.locations.cfiFromPercentage(p));
