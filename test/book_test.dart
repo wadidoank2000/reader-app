@@ -31,5 +31,25 @@ void main() {
     expect(restored.lastPage, 7);
     expect(restored.lastCfi, isNull);
     expect(restored.progress, 0);
+    expect(restored.bookmarks, isEmpty);
+  });
+
+  test('Penanda tersimpan dan terbaca kembali', () {
+    final book = Book(
+      id: '3',
+      title: 'Penanda',
+      path: '/tmp/p.epub',
+      format: BookFormat.epub,
+      bookmarks: [
+        Bookmark(cfi: 'epubcfi(/6/2!/4/1:0)', label: 'Bab 1', progress: 0.1),
+        Bookmark(cfi: 'epubcfi(/6/8!/4/1:0)', label: 'Bab 3', progress: 0.5),
+      ],
+    );
+
+    final restored = Book.fromJson(book.toJson());
+
+    expect(restored.bookmarks.map((b) => b.label), ['Bab 1', 'Bab 3']);
+    expect(restored.bookmarks.last.progress, closeTo(0.5, 1e-9));
+    expect(restored.bookmarks.first.cfi, 'epubcfi(/6/2!/4/1:0)');
   });
 }

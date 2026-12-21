@@ -78,6 +78,18 @@ class LibraryStore extends ChangeNotifier {
     await _save();
   }
 
+  Future<void> addBookmark(Book book, Bookmark bookmark) async {
+    book.bookmarks.insert(0, bookmark);
+    await _save();
+    notifyListeners();
+  }
+
+  Future<void> removeBookmark(Book book, Bookmark bookmark) async {
+    book.bookmarks.removeWhere((b) => b.cfi == bookmark.cfi);
+    await _save();
+    notifyListeners();
+  }
+
   Future<void> remove(Book book) async {
     _books.removeWhere((b) => b.id == book.id);
     final file = File(book.path);

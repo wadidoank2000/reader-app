@@ -1,5 +1,34 @@
 enum BookFormat { pdf, epub }
 
+/// Penanda halaman pada buku EPUB.
+class Bookmark {
+  Bookmark({
+    required this.cfi,
+    required this.label,
+    required this.progress,
+    DateTime? createdAt,
+  }) : createdAt = createdAt ?? DateTime.now();
+
+  final String cfi;
+  final String label;
+  final double progress;
+  final DateTime createdAt;
+
+  Map<String, dynamic> toJson() => {
+        'cfi': cfi,
+        'label': label,
+        'progress': progress,
+        'createdAt': createdAt.toIso8601String(),
+      };
+
+  factory Bookmark.fromJson(Map<String, dynamic> json) => Bookmark(
+        cfi: json['cfi'] as String,
+        label: (json['label'] as String?) ?? '',
+        progress: (json['progress'] as num?)?.toDouble() ?? 0,
+        createdAt: DateTime.tryParse(json['createdAt'] as String? ?? ''),
+      );
+}
+
 class Book {
   Book({
     required this.id,
@@ -9,8 +38,10 @@ class Book {
     this.lastPage = 1,
     this.lastCfi,
     this.progress = 0,
+    List<Bookmark>? bookmarks,
     DateTime? addedAt,
-  }) : addedAt = addedAt ?? DateTime.now();
+  })  : bookmarks = bookmarks ?? <Bookmark>[],
+        addedAt = addedAt ?? DateTime.now();
 
   final String id;
   final String title;
@@ -23,6 +54,8 @@ class Book {
   String? lastCfi;
   double progress;
 
+  final List<Bookmark> bookmarks;
+
   Map<String, dynamic> toJson() => {
         'id': id,
         'title': title,
@@ -31,6 +64,7 @@ class Book {
         'lastPage': lastPage,
         'lastCfi': lastCfi,
         'progress': progress,
+        'bookmarks': bookmarks.map((b) => b.toJson()).toList(),
         'addedAt': addedAt.toIso8601String(),
       };
 
@@ -42,6 +76,9 @@ class Book {
         lastPage: (json['lastPage'] as int?) ?? 1,
         lastCfi: json['lastCfi'] as String?,
         progress: (json['progress'] as num?)?.toDouble() ?? 0,
+        bookmarks: ((json['bookmarks'] as List<dynamic>?) ?? const [])
+            .map((e) => Bookmark.fromJson(e as Map<String, dynamic>))
+            .toList(),
         addedAt: DateTime.tryParse(json['addedAt'] as String? ?? ''),
       );
 }

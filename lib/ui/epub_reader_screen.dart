@@ -8,13 +8,7 @@ import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 import '../data/book.dart';
 import '../data/library_store.dart';
 import '../data/reader_prefs.dart';
-
-class _TocItem {
-  _TocItem(this.label, this.href, this.depth);
-  final String label;
-  final String href;
-  final int depth;
-}
+import 'epub_panels.dart';
 
 class EpubReaderScreen extends StatefulWidget {
   const EpubReaderScreen({
@@ -43,7 +37,11 @@ class _EpubReaderScreenState extends State<EpubReaderScreen> {
   bool _bookSent = false;
   bool _showChrome = true;
   double _progress = 0;
-  List<_TocItem> _toc = const [];
+  String? _cfi;
+  String _chapter = '';
+  List<TocItem> _toc = const [];
+  final ValueNotifier<SearchState> _search = ValueNotifier(const SearchState());
+  int _searchToken = 0;
 
   @override
   void initState() {
@@ -54,6 +52,8 @@ class _EpubReaderScreenState extends State<EpubReaderScreen> {
 
   @override
   void dispose() {
+    _web?.evaluateJavascript(source: 'cancelSearch()');
+    _search.dispose();
     widget.prefs.removeListener(_applyPrefs);
     super.dispose();
   }
@@ -131,8 +131,15 @@ class _EpubReaderScreenState extends State<EpubReaderScreen> {
         if (args.isEmpty) return;
         final cfi = args[0] as String;
         final pct = args.length > 1 ? (args[1] as num).toDouble() : 0.0;
+        final chapter = args.length > 2 ? (args[2] as String?) ?? '' : '';
         widget.store.updateEpubProgress(widget.book, cfi, pct);
-        if (mounted) setState(() => _progress = pct);
+        if (mounted) {
+          setState(() {
+            _cfi = cfi;
+            _chapter = chapter;
+            _progress = pct;
+          });
+        }
       },
     );
     c.addJavaScriptHandler(
@@ -141,13 +148,35 @@ class _EpubReaderScreenState extends State<EpubReaderScreen> {
         if (args.isEmpty) return;
         final items = (args[0] as List<dynamic>).map((e) {
           final m = e as Map<dynamic, dynamic>;
-          return _TocItem(
+          return TocItem(
             (m['label'] as String?) ?? '',
             (m['href'] as String?) ?? '',
             (m['depth'] as num?)?.toInt() ?? 0,
           );
         }).toList();
         if (mounted) setState(() => _toc = items);
+      },
+    );
+    c.addJavaScriptHandler(
+      handlerName: 'onSearchResults',
+      callback: (args) {
+        if (args.length < 3) return;
+        if ((args[0] as num).toInt() != _searchToken) return;
+        final results = (args[1] as List<dynamic>).map((e) {
+          final m = e as Map<dynamic, dynamic>;
+          return SearchResult(
+            (m['cfi'] as String?) ?? '',
+            (m['excerpt'] as String?) ?? '',
+            (m['chapter'] as String?) ?? '',
+          );
+        }).toList();
+        final done = args[2] == true;
+        _search.value = SearchState(
+          query: _search.value.query,
+          results: results,
+          searching: !done,
+          done: done,
+        );
       },
     );
     c.addJavaScriptHandler(
@@ -180,37 +209,73 @@ class _EpubReaderScreenState extends State<EpubReaderScreen> {
     );
   }
 
-  void _openToc() {
+  bool get _isBookmarked =>
+      _cfi != null && widget.book.bookmarks.any((b) => b.cfi == _cfi);
+
+  Future<void> _toggleBookmark() async {
+    final cfi = _cfi;
+    if (cfi == null) return;
+    final existing =
+        widget.book.bookmarks.where((b) => b.cfi == cfi).firstOrNull;
+    if (existing != null) {
+      await widget.store.removeBookmark(widget.book, existing);
+    } else {
+      final pct = (_progress * 100).round();
+      await widget.store.addBookmark(
+        widget.book,
+        Bookmark(
+          cfi: cfi,
+          label: _chapter.isEmpty ? 'Halaman ($pct%)' : _chapter,
+          progress: _progress,
+        ),
+      );
+    }
+    if (mounted) setState(() {});
+  }
+
+  void _jump(String target) {
+    Navigator.of(context).pop();
+    _web?.evaluateJavascript(source: 'goTo(${jsonEncode(target)})');
+  }
+
+  void _openContents() {
     showModalBottomSheet<void>(
       context: context,
       showDragHandle: true,
       isScrollControlled: true,
-      builder: (ctx) => DraggableScrollableSheet(
-        expand: false,
-        initialChildSize: 0.7,
-        builder: (_, controller) => _toc.isEmpty
-            ? const Center(child: Text('Buku ini tidak memiliki daftar isi.'))
-            : ListView.builder(
-                controller: controller,
-                itemCount: _toc.length,
-                itemBuilder: (_, i) {
-                  final item = _toc[i];
-                  return ListTile(
-                    contentPadding:
-                        EdgeInsets.only(left: 16.0 + item.depth * 16, right: 16),
-                    title: Text(item.label.isEmpty ? '(tanpa judul)' : item.label),
-                    onTap: () {
-                      Navigator.of(ctx).pop();
-                      _web?.evaluateJavascript(
-                          source: 'goTo(${jsonEncode(item.href)})');
-                    },
-                  );
-                },
-              ),
+      builder: (_) => ContentsSheet(
+        book: widget.book,
+        store: widget.store,
+        toc: _toc,
+        onJump: _jump,
       ),
     );
   }
 
+  void _startSearch(String query) {
+    _searchToken++;
+    _search.value = SearchState(query: query, searching: true);
+    _web?.evaluateJavascript(
+        source: 'searchBook(${jsonEncode(query)}, $_searchToken)');
+  }
+
+  void _openSearch() {
+    showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      isScrollControlled: true,
+      builder: (ctx) => SearchSheet(
+        state: _search,
+        onSearch: _startSearch,
+        onSelect: (r) {
+          Navigator.of(ctx).pop();
+          setState(() => _showChrome = false);
+          _web?.evaluateJavascript(
+              source: 'goToResult(${jsonEncode(r.cfi)})');
+        },
+      ),
+    );
+  }
   @override
   Widget build(BuildContext context) {
     final dark = widget.prefs.theme == ReaderTheme.dark;
@@ -272,9 +337,22 @@ class _EpubReaderScreenState extends State<EpubReaderScreen> {
                         ),
                       ),
                       IconButton(
+                        icon: Icon(Icons.search, color: fg),
+                        tooltip: 'Cari',
+                        onPressed: _ready ? _openSearch : null,
+                      ),
+                      IconButton(
+                        icon: Icon(
+                          _isBookmarked ? Icons.bookmark : Icons.bookmark_border,
+                          color: fg,
+                        ),
+                        tooltip: 'Penanda',
+                        onPressed: _cfi == null ? null : _toggleBookmark,
+                      ),
+                      IconButton(
                         icon: Icon(Icons.list, color: fg),
-                        tooltip: 'Daftar isi',
-                        onPressed: _openToc,
+                        tooltip: 'Daftar isi dan penanda',
+                        onPressed: _openContents,
                       ),
                       IconButton(
                         icon: Icon(Icons.text_fields, color: fg),

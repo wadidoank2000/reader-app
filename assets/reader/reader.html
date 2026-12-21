@@ -60,6 +60,62 @@
     rendition.themes.fontSize(fontPercent + '%');
   }
 
+  function chapterOf(href) {
+    try {
+      var nav = book.navigation.get(href);
+      if (nav && nav.label) return String(nav.label).trim();
+    } catch (e) {}
+    return '';
+  }
+
+  function report(loc) {
+    var pct = 0;
+    if (book.locations && book.locations.length()) {
+      pct = book.locations.percentageFromCfi(loc.start.cfi);
+    }
+    notify('onRelocated', loc.start.cfi, pct, chapterOf(loc.start.href));
+  }
+
+  var searchToken = 0;
+
+  // Mencari teks di seluruh buku, satu bagian (spine item) demi satu.
+  async function searchBook(query, token) {
+    searchToken = token;
+    var all = [];
+    if (!book) { notify('onSearchResults', token, [], true); return; }
+    var items = book.spine.spineItems;
+    for (var i = 0; i < items.length; i++) {
+      if (token !== searchToken) return; // pencarian baru menggantikan yang lama
+      var item = items[i];
+      var found = [];
+      try {
+        await item.load(book.load.bind(book));
+        found = item.find(query) || [];
+        var chapter = chapterOf(item.href);
+        for (var j = 0; j < found.length && all.length < 100; j++) {
+          all.push({ cfi: found[j].cfi, excerpt: found[j].excerpt, chapter: chapter });
+        }
+        item.unload();
+      } catch (e) { /* lewati bagian yang gagal dibaca */ }
+      if (found.length) notify('onSearchResults', token, all, false);
+      if (all.length >= 100) break;
+    }
+    if (token === searchToken) notify('onSearchResults', token, all, true);
+  }
+
+  function cancelSearch() { searchToken++; }
+
+  function goToResult(cfi) {
+    if (!rendition) return;
+    rendition.display(cfi).then(function () {
+      try {
+        rendition.annotations.highlight(cfi, {}, null, 'search-hl',
+          { fill: '#ffd54f', 'fill-opacity': '0.5' });
+        setTimeout(function () { rendition.annotations.remove(cfi, 'highlight'); }, 3500);
+      } catch (e) {}
+    });
+  }
+
   function openBook(startCfi, options) {
     options = options || {};
     themeName = options.theme || themeName;
@@ -75,13 +131,7 @@
       });
       applyStyles();
 
-      rendition.on('relocated', function (loc) {
-        var pct = 0;
-        if (book.locations && book.locations.length()) {
-          pct = book.locations.percentageFromCfi(loc.start.cfi);
-        }
-        notify('onRelocated', loc.start.cfi, pct);
-      });
+      rendition.on('relocated', function (loc) { report(loc); });
 
       function handleTap(x, width) {
         var f = x / width;
@@ -115,10 +165,7 @@
       book.ready.then(function () {
         return book.locations.generate(1600);
       }).then(function () {
-        if (rendition.location) {
-          notify('onRelocated', rendition.location.start.cfi,
-                 book.locations.percentageFromCfi(rendition.location.start.cfi));
-        }
+        if (rendition.location) report(rendition.location);
       });
 
       rendition.display(startCfi || undefined).then(function () { notify('onReady'); })
