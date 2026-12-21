@@ -131,6 +131,22 @@
       });
       applyStyles();
 
+      // WebView menandai elemen yang sedang disentuh dengan warna merah bawaan,
+      // dan tautan biru. Paksa semuanya memakai warna teks dari tema.
+      rendition.themes.default({
+        'a:link, a:visited, a:hover, a:active, a:focus': {
+          'color': 'inherit !important',
+          'outline': 'none !important'
+        },
+        '*:active, *:focus': {
+          'color': 'inherit !important',
+          'outline': 'none !important'
+        },
+        '*': {
+          '-webkit-tap-highlight-color': 'rgba(0,0,0,0)'
+        }
+      });
+
       rendition.on('relocated', function (loc) { report(loc); });
 
       // clientX diukur dari tepi iframe yang lebar (satu bab, banyak halaman).
