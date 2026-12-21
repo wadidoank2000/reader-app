@@ -72,6 +72,12 @@ class LibraryStore extends ChangeNotifier {
     await _save();
   }
 
+  Future<void> updateEpubProgress(Book book, String cfi, double progress) async {
+    book.lastCfi = cfi;
+    book.progress = progress;
+    await _save();
+  }
+
   Future<void> remove(Book book) async {
     _books.removeWhere((b) => b.id == book.id);
     final file = File(book.path);

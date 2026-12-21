@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<style>
+  html, body { margin: 0; padding: 0; height: 100%; width: 100%; overflow: hidden; background: transparent; }
+  #viewer { position: absolute; inset: 0; }
+</style>
+<script>/*JSZIP*/</script>
+<script>/*EPUBJS*/</script>
+</head>
+<body>
+<div id="viewer"></div>
+<script>
+  var book = null;
+  var rendition = null;
+  var chunks = [];
+  var themeName = 'light';
+  var fontPercent = 100;
+  var lineHeight = 1.5;
+
+  var THEMES = {
+    light: { bg: '#ffffff', fg: '#1b1b1b' },
+    sepia: { bg: '#f4ecd8', fg: '#433422' },
+    dark:  { bg: '#121212', fg: '#d6d6d6' }
+  };
+
+  function notify(name) {
+    var args = Array.prototype.slice.call(arguments, 1);
+    window.flutter_inappwebview.callHandler.apply(window.flutter_inappwebview, [name].concat(args));
+  }
+
+  // Menerima isi file EPUB dalam potongan base64 supaya tidak ada string raksasa.
+  function pushChunk(b64) { chunks.push(b64); }
+
+  function base64ToBuffer(parts) {
+    var total = 0, i, j;
+    var decoded = [];
+    for (i = 0; i < parts.length; i++) {
+      var bin = atob(parts[i]);
+      var arr = new Uint8Array(bin.length);
+      for (j = 0; j < bin.length; j++) arr[j] = bin.charCodeAt(j);
+      decoded.push(arr);
+      total += arr.length;
+    }
+    var out = new Uint8Array(total);
+    var offset = 0;
+    for (i = 0; i < decoded.length; i++) { out.set(decoded[i], offset); offset += decoded[i].length; }
+    return out.buffer;
+  }
+
+  function applyStyles() {
+    if (!rendition) return;
+    var t = THEMES[themeName] || THEMES.light;
+    document.body.style.background = t.bg;
+    rendition.themes.override('color', t.fg);
+    rendition.themes.override('background', t.bg);
+    rendition.themes.override('line-height', String(lineHeight));
+    rendition.themes.fontSize(fontPercent + '%');
+  }
+
+  function openBook(startCfi, options) {
+    options = options || {};
+    themeName = options.theme || themeName;
+    fontPercent = options.fontPercent || fontPercent;
+    lineHeight = options.lineHeight || lineHeight;
+    try {
+      var buffer = base64ToBuffer(chunks);
+      chunks = [];
+      book = ePub(buffer);
+      rendition = book.renderTo('viewer', {
+        width: '100%', height: '100%', flow: 'paginated', spread: 'none',
+        allowScriptedContent: false
+      });
+      applyStyles();
+
+      rendition.on('relocated', function (loc) {
+        var pct = 0;
+        if (book.locations && book.locations.length()) {
+          pct = book.locations.percentageFromCfi(loc.start.cfi);
+        }
+        notify('onRelocated', loc.start.cfi, pct);
+      });
+
+      function handleTap(x, width) {
+        var f = x / width;
+        if (f < 0.3) rendition.prev();
+        else if (f > 0.7) rendition.next();
+        else notify('onToggleChrome');
+      }
+      rendition.on('click', function (e) { handleTap(e.clientX, window.innerWidth); });
+
+      var startX = null;
+      rendition.on('touchstart', function (e) { startX = e.changedTouches[0].screenX; });
+      rendition.on('touchend', function (e) {
+        if (startX === null) return;
+        var dx = e.changedTouches[0].screenX - startX;
+        startX = null;
+        if (dx > 60) rendition.prev();
+        else if (dx < -60) rendition.next();
+      });
+
+      book.loaded.navigation.then(function (nav) {
+        var items = [];
+        (function walk(list, depth) {
+          list.forEach(function (it) {
+            items.push({ label: (it.label || '').trim(), href: it.href, depth: depth });
+            if (it.subitems && it.subitems.length) walk(it.subitems, depth + 1);
+          });
+        })(nav.toc, 0);
+        notify('onToc', items);
+      });
+
+      book.ready.then(function () {
+        return book.locations.generate(1600);
+      }).then(function () {
+        if (rendition.location) {
+          notify('onRelocated', rendition.location.start.cfi,
+                 book.locations.percentageFromCfi(rendition.location.start.cfi));
+        }
+      });
+
+      rendition.display(startCfi || undefined).then(function () { notify('onReady'); })
+        .catch(function (err) { notify('onError', String(err)); });
+    } catch (err) {
+      notify('onError', String(err));
+    }
+  }
+
+  function nextPage() { if (rendition) rendition.next(); }
+  function prevPage() { if (rendition) rendition.prev(); }
+  function goTo(target) { if (rendition) rendition.display(target); }
+  function setTheme(name) { themeName = name; applyStyles(); }
+  function setFontPercent(p) { fontPercent = p; applyStyles(); }
+  function setLineHeight(v) { lineHeight = v; applyStyles(); }
+  function goToPercent(p) {
+    if (book && book.locations && book.locations.length()) {
+      rendition.display(book.locations.cfiFromPercentage(p));
+    }
+  }
+</script>
+</body>
+</html>

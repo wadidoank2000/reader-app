@@ -7,6 +7,8 @@ class Book {
     required this.path,
     required this.format,
     this.lastPage = 1,
+    this.lastCfi,
+    this.progress = 0,
     DateTime? addedAt,
   }) : addedAt = addedAt ?? DateTime.now();
 
@@ -17,12 +19,18 @@ class Book {
   final DateTime addedAt;
   int lastPage;
 
+  /// Posisi baca EPUB (CFI) dan persentase 0..1.
+  String? lastCfi;
+  double progress;
+
   Map<String, dynamic> toJson() => {
         'id': id,
         'title': title,
         'path': path,
         'format': format.name,
         'lastPage': lastPage,
+        'lastCfi': lastCfi,
+        'progress': progress,
         'addedAt': addedAt.toIso8601String(),
       };
 
@@ -32,6 +40,8 @@ class Book {
         path: json['path'] as String,
         format: BookFormat.values.byName(json['format'] as String),
         lastPage: (json['lastPage'] as int?) ?? 1,
+        lastCfi: json['lastCfi'] as String?,
+        progress: (json['progress'] as num?)?.toDouble() ?? 0,
         addedAt: DateTime.tryParse(json['addedAt'] as String? ?? ''),
       );
 }

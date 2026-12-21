@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import '../core/entitlement.dart';
 import '../data/book.dart';
 import '../data/library_store.dart';
+import '../data/reader_prefs.dart';
+import 'epub_reader_screen.dart';
 import 'paywall_screen.dart';
 import 'pdf_reader_screen.dart';
 
@@ -11,10 +13,12 @@ class LibraryScreen extends StatelessWidget {
   const LibraryScreen({
     super.key,
     required this.store,
+    required this.prefs,
     required this.entitlement,
   });
 
   final LibraryStore store;
+  final ReaderPrefs prefs;
   final EntitlementService entitlement;
 
   Future<void> _import(BuildContext context) async {
@@ -47,9 +51,10 @@ class LibraryScreen extends StatelessWidget {
         builder: (_) => PdfReaderScreen(book: book, store: store),
       ));
     } else {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Pembaca EPUB menyusul di tahap berikutnya.')),
-      );
+      Navigator.of(context).push(MaterialPageRoute<void>(
+        builder: (_) =>
+            EpubReaderScreen(book: book, store: store, prefs: prefs),
+      ));
     }
   }
 
@@ -97,7 +102,9 @@ class LibraryScreen extends StatelessWidget {
                             : Icons.menu_book_outlined),
                         title: Text(book.title,
                             maxLines: 2, overflow: TextOverflow.ellipsis),
-                        subtitle: Text(book.format.name.toUpperCase()),
+                        subtitle: Text(book.format == BookFormat.epub && book.progress > 0
+                            ? 'EPUB - ${(book.progress * 100).round()}%'
+                            : book.format.name.toUpperCase()),
                         onTap: () => _open(context, book),
                       ),
                     );
