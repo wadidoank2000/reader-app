@@ -74,4 +74,7 @@ Target: pelajar (PDF/jurnal), pembaca novel, pembelajar bahasa, pembaca manga.
 3. Pembaca CBZ untuk manga (kanan-ke-kiri, dua halaman, zoom, preload).
 4. Khusus pelajar: mode gelap PDF, ekspor catatan, daftar kosakata.
 5. TTS, pembayaran sungguhan, sinkronisasi cloud.
-DjVu: **jangan masuk dulu**. DjVuLibre dan DjVu.js (library) berlisensi GPL, tidak boleh dipakai di aplikasi tertutup tanpa lisensi komersial.
+DjVu (hasil riset detail): library GPL (DjVuLibre, DjVu.js library, djvu-html5, crate Rust `djvu`) TIDAK boleh dipakai.
+Satu-satunya kandidat permisif yang ditemukan: `djvu-rs` (MIT, github.com/matyushkin/djvu-rs, pengembang tunggal, dibuat Apr 2026, masih 1.0.0-rc).
+Syarat sebelum dipakai: tinjau hukum (asal-usul kode "dari spesifikasi", paten ZP-coder/IW44), lalu proof-of-concept WASM di WebView.
+Sampai itu selesai, DjVu tidak masuk rilis. CBZ lebih dulu.
