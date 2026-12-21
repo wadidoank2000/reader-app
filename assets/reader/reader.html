@@ -133,13 +133,24 @@
 
       rendition.on('relocated', function (loc) { report(loc); });
 
+      // clientX diukur dari tepi iframe yang lebar (satu bab, banyak halaman).
+      // Tambahkan offset iframe agar posisi relatif terhadap layar yang terlihat.
+      function tapX(e) {
+        var x = e.clientX;
+        try {
+          var fe = e.view && e.view.frameElement;
+          if (fe) x += fe.getBoundingClientRect().left;
+        } catch (err) {}
+        return x;
+      }
+
       function handleTap(x, width) {
         var f = x / width;
         if (f < 0.3) rendition.prev();
         else if (f > 0.7) rendition.next();
         else notify('onToggleChrome');
       }
-      rendition.on('click', function (e) { handleTap(e.clientX, window.innerWidth); });
+      rendition.on('click', function (e) { handleTap(tapX(e), window.innerWidth); });
 
       var startX = null;
       rendition.on('touchstart', function (e) { startX = e.changedTouches[0].screenX; });
