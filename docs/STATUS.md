@@ -1,0 +1,62 @@
+# Status proyek reader_app
+
+Catatan untuk melanjutkan pekerjaan. Terakhir diperbarui di akhir sesi pertama.
+
+## Tujuan
+Aplikasi pembaca ebook (EPUB dan PDF) untuk Android dan iOS, model freemium (gratis dasar, Pro berbayar).
+KOReader (AGPL-3.0) hanya dipakai sebagai referensi fitur. Tidak ada kodenya di sini.
+
+## Stack
+- Flutter (SDK di `C:\Users\spice\dev\flutter`, versi 3.50.3 stable)
+- EPUB: epub.js 0.3.93 (BSD-2) + JSZip 3.10.1 (dipakai di bawah MIT), dalam WebView `flutter_inappwebview` **6.2.0-beta.3**
+  (versi stabil 6.1.5 gagal build di Gradle terbaru karena `proguard-android.txt`)
+- PDF: `pdfrx`
+- Penyimpanan lokal: `shared_preferences` (daftar buku, penanda, pengaturan baca)
+
+## Sudah ada
+- Perpustakaan: impor PDF/EPUB, hapus dengan geser, batas 20 buku untuk free, paywall
+- Pembaca PDF dengan halaman terakhir tersimpan
+- Pembaca EPUB: ketuk/geser, tema terang/sepia/gelap, ukuran huruf, jarak baris, daftar isi,
+  progres tersimpan, penanda, pencarian teks
+- `EntitlementService` (stub). Tombol berlangganan belum terhubung ke pembayaran.
+  Tombol "[Debug] Aktifkan Pro" hanya muncul di mode debug.
+
+## Belum ada
+- Penanda dan pencarian untuk PDF
+- Halaman "Open Source Licenses" dan pengaturan aplikasi
+- Highlight dan catatan (rencana fitur Pro pertama)
+- Pembayaran (RevenueCat / Play Billing / StoreKit)
+- Sinkronisasi cloud, OPDS, statistik
+- Nama aplikasi, ikon, package ID (masih `com.example.reader_app`)
+- Build dan uji iOS
+
+## Repo dan CI
+- GitHub: https://github.com/wadidoank2000/reader-app (saat ini **publik**, bisa dikembalikan ke Private)
+- Identitas commit: `wadidoank2000 <63055942+wadidoank2000@users.noreply.github.com>`
+- GitHub Actions (`.github/workflows/ci.yml`): **tidak jalan**, akun GitHub terkunci karena masalah billing
+- Codemagic (`codemagic.yaml`, workflow `Android debug APK`): dipakai sebagai gantinya.
+  Mesin `mac_mini_m2`, jatah gratis 250 menit macOS per bulan, build dimulai manual,
+  langkah Test memakai `ignore_failure: true`.
+  Saat ini build sedang antre ("All machines are busy"), menunggu mesin kosong.
+
+## Temuan uji di ponsel dan perbaikannya
+| Temuan | Status |
+|---|---|
+| Ketuk tengah hanya berfungsi di awal bab | Diperbaiki di `fd5a3d7`, **sudah terkonfirmasi di ponsel** |
+| Teks bab berubah merah saat disentuh | Perbaikan di `97923fe` (sudah di GitHub), **belum teruji**; build Codemagic untuk commit ini sedang antre. Penyebabnya dugaan (warna `:active` bawaan WebView) |
+
+Daftar uji lengkap 26 nomor sudah dikirim di chat. Baru sebagian yang dijalankan (nomor 9 dan sebagian 7).
+
+## Langkah berikutnya
+1. `git push` (hanya commit catatan ini yang belum di GitHub; `97923fe` sudah terkirim).
+2. Di Codemagic: Start new build, **branch `main`**, workflow `Android debug APK`.
+3. Uninstall aplikasi lama di ponsel, pasang `app-debug.apk` baru (kunci debug berbeda tiap build).
+4. Cek apakah teks merah sudah hilang. Jika masih, kirim judul/sumber EPUB dan screenshot.
+5. Lanjutkan daftar uji lainnya, kirim semua temuan sekaligus.
+6. Setelah EPUB stabil: penanda dan pencarian PDF, halaman lisensi, lalu highlight dan catatan.
+
+## Hal yang perlu diingat
+- Token GitHub fine-grained (izin Contents dan Workflows, hanya repo ini) tersimpan di Windows Credential Manager. Jangan menempelkannya ke chat atau file.
+- Ruang disk di drive C: terbatas (sekitar 19,7 GB kosong saat dicek).
+- `flutter test` tidak bisa jalan lokal (butuh Visual Studio dengan komponen C++). Tes hanya jalan di CI.
+- Jangan masukkan kode GPL/AGPL ke aplikasi ini. Semua dependensi harus berlisensi permisif.
