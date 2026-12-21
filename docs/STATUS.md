@@ -27,8 +27,15 @@ KOReader (AGPL-3.0) hanya dipakai sebagai referensi fitur. Tidak ada kodenya di 
 - Highlight dan catatan (rencana fitur Pro pertama)
 - Pembayaran (RevenueCat / Play Billing / StoreKit)
 - Sinkronisasi cloud, OPDS, statistik
-- Nama aplikasi, ikon, package ID (masih `com.example.reader_app`)
 - Build dan uji iOS
+
+## Identitas aplikasi
+- Nama: **LavReader**
+- Package ID (Android) dan Bundle ID (iOS) untuk uji: `io.github.wadidoank2000.lavreader`
+  Sebelum upload pertama ke Play Store, putuskan ID final, karena ID tidak bisa diganti setelah aplikasi dipublikasikan.
+- Ikon: buku terbuka putih di atas biru `#3D5A80`, dibuat otomatis (`assets/icon/`), dipasang lewat `flutter_launcher_icons`.
+  Ubah gambar lalu jalankan `dart run flutter_launcher_icons` untuk membuat ulang.
+- Nama paket Dart tetap `reader_app` (hanya nama internal, tidak terlihat pengguna).
 
 ## Repo dan CI
 - GitHub: https://github.com/wadidoank2000/reader-app (saat ini **publik**, bisa dikembalikan ke Private)
@@ -48,7 +55,7 @@ KOReader (AGPL-3.0) hanya dipakai sebagai referensi fitur. Tidak ada kodenya di 
 Daftar uji lengkap 26 nomor sudah dikirim di chat. Baru sebagian yang dijalankan (nomor 9 dan sebagian 7).
 
 ## Langkah berikutnya
-1. `git push` (hanya commit catatan ini yang belum di GitHub; `97923fe` sudah terkirim).
+1. `git push` (commit catatan dan perubahan nama/ikon belum di GitHub).
 2. Di Codemagic: Start new build, **branch `main`**, workflow `Android debug APK`.
 3. Uninstall aplikasi lama di ponsel, pasang `app-debug.apk` baru (kunci debug berbeda tiap build).
 4. Cek apakah teks merah sudah hilang. Jika masih, kirim judul/sumber EPUB dan screenshot.

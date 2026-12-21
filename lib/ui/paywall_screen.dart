@@ -20,7 +20,7 @@ class PaywallScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     return Scaffold(
-      appBar: AppBar(title: const Text('Reader Pro')),
+      appBar: AppBar(title: const Text('LavReader Pro')),
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(24),
