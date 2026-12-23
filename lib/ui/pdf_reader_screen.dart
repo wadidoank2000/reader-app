@@ -214,6 +214,9 @@ class _PdfReaderScreenState extends State<PdfReaderScreen> {
             controller: _controller,
             initialPageNumber: book.lastPage,
             params: PdfViewerParams(
+              // Jaga halaman tetap pas dengan lebar layar, termasuk saat diputar.
+              sizeDelegateProvider:
+                  const PdfViewerSizeDelegateProviderSmart(smartMaxScale: 3.0),
               onViewerReady: _onViewerReady,
               pagePaintCallbacks: [
                 if (_searcher != null) _searcher!.pageTextMatchPaintCallback,

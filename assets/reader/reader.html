@@ -85,6 +85,29 @@
     }
   }
 
+  // Putar layar atau ukuran berubah: hitung ulang tata letak dan tetap di posisi baca.
+  var lastW = 0, lastH = 0, relayoutTimer = null;
+  function relayout() {
+    if (!rendition) return;
+    var v = document.getElementById('viewer');
+    var w = v.clientWidth, h = v.clientHeight;
+    if (w === lastW && h === lastH) return;
+    lastW = w; lastH = h;
+    var cfi = null;
+    try { cfi = rendition.location && rendition.location.start ? rendition.location.start.cfi : null; } catch (e) {}
+    try { rendition.resize(w, h); } catch (e) {}
+    if (cfi) { try { rendition.display(cfi); } catch (e) {} }
+  }
+  function scheduleRelayout() {
+    clearTimeout(relayoutTimer);
+    relayoutTimer = setTimeout(relayout, 250);
+  }
+  window.addEventListener('resize', scheduleRelayout);
+  window.addEventListener('orientationchange', scheduleRelayout);
+  if (window.ResizeObserver) {
+    new ResizeObserver(scheduleRelayout).observe(document.getElementById('viewer'));
+  }
+
   function chapterOf(href) {
     try {
       var nav = book.navigation.get(href);
@@ -159,6 +182,8 @@
         allowScriptedContent: false
       });
       applyStyles();
+      lastW = document.getElementById('viewer').clientWidth;
+      lastH = document.getElementById('viewer').clientHeight;
 
       // WebView menandai elemen yang sedang disentuh dengan warna merah bawaan,
       // dan tautan biru. Paksa semuanya memakai warna teks dari tema.
